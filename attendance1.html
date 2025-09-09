@@ -1,0 +1,155 @@
+-<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" integrity="sha512-Kc323vGBEqzTmouAECnVceyQqyqdsSiqLQISBL29aUW4U/M7pSPA/gEUZQqv1cwx4OnYxTxve5UMg5GT6L4JJg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <title>Attendance Register</title>
+</head>
+<body>
+  <div class="attendance-container">
+    <h1>Attendance Register</h1>
+    <form id="attendanceForm">
+      <label for="id">ID:</label>
+      <input type="text" id="id" name="id" required><br><br>
+      <label for="password">Password:</label>
+      <input type="password" id="password" name="password" required><br><br>
+      <div id="localDateTime" style="font-size: 18px; margin-bottom: 15px; color: black;"></div>
+      <button type="button" id="attendanceBtn">Attendance Here</button>
+    </form>
+  </div>
+</body>
+<style>
+  body {
+    font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+    background-image: url(nsncon.png);
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+  }
+
+  .attendance-container {
+    padding: 30px 40px;
+    border-radius: 21px;
+    max-width: 400px;
+    width: 100%;
+    text-align: center;
+    margin-left: 800px;
+    margin-bottom: 250px;
+  }
+
+  .attendance-container h1 {
+    color: black;
+    margin-bottom: 20px;
+  }
+
+  label {
+    font-size: 21px;
+    color: black;
+  }
+
+  input {
+    width: calc(100% - 10px);
+    padding: 10px;
+    margin-top: 5px;
+    margin-bottom: 15px;
+    border: 1px solid #ccc;
+    border-radius: 21px;
+    font-size: 20px;
+    background-color: #ccc;
+  }
+
+  #attendanceBtn {
+    background-color: orangered;
+    color: #fff;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 25px;
+    font-size: 20px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+  }
+
+  #attendanceBtn:hover {
+    background-color: #048c3a;
+  }
+</style>
+<script type="module">
+  // Import Firebase modules
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/9.17.2/firebase-app.js";
+  import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/9.17.2/firebase-firestore.js";
+
+  // Firebase configuration
+  const firebaseConfig = {
+    apiKey: "AIzaSyDWhRtCtmoJQ-qK9zRLuyed9fwH_BEqsKI",
+    authDomain: "attendance-6ff27.firebaseapp.com",
+    databaseURL: "https://attendance-6ff27-default-rtdb.firebaseio.com",
+    projectId: "attendance-6ff27",
+    storageBucket: "attendance-6ff27.appspot.com",
+    messagingSenderId: "90334161100",
+    appId: "1:90334161100:web:a2273fcceff2b9f8dffa69",
+    measurementId: "G-KMWP22NFPZ"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  // Display local date and time on the webpage
+  function updateLocalDateTime() {
+    const now = new Date();
+    const options = { timeZone: "Asia/Kolkata", hour12: true, year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit" };
+    const localTime = now.toLocaleString("en-IN", options);
+    document.getElementById("localDateTime").innerText = `Local Time: ${localTime}`;
+  }
+
+  setInterval(updateLocalDateTime, 1000); // Update every second
+
+  // Latitude and Longitude of NSNCET campus
+  const campusLatitude = 11.020000; 
+  const campusLongitude = 76.936375; 
+
+  // Handle the form submission
+  document.getElementById("attendanceBtn").addEventListener("click", async (event) => {
+    event.preventDefault();
+
+    const id = document.getElementById("id").value;
+    const password = document.getElementById("password").value;
+
+    if (id && password) {
+      try {
+        const now = new Date();
+        const options = { timeZone: "Asia/Kolkata", hour12: true, year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit" };
+        const localTime = now.toLocaleString("en-IN", options);
+
+        // Check if the time is after 9:30 AM
+        const cutoffTime = new Date();
+        cutoffTime.setHours(9, 30, 0, 0);
+
+        let storedTimestamp = localTime;
+        if (now > cutoffTime) {
+          storedTimestamp = `Time Exceeded (${localTime})`;
+        }
+
+        // Add data to Firestore
+        await addDoc(collection(db, "Attendance"), {
+          id: id,
+          password: password,
+          timestamp: storedTimestamp,
+          latitude: campusLatitude,
+          longitude: campusLongitude
+        });
+        alert("Your attendance has been successfully registered!");
+      } catch (error) {
+        alert("Error saving attendance: " + error.message);
+      }
+    } else {
+      alert("Please fill in both the ID and password.");
+    }
+  });
+</script>
+</html>

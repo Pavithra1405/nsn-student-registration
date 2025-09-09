@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registration Form</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" integrity="sha512-Kc323vGBEqzTmouAECnVceyQqyqdsSiqLQISBL29aUW4U/M7pSPA/gEUZQqv1cwx4OnYxTxve5UMg5GT6L4JJg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+</head>
+<body>
+  <div class="form-container">
+    <h1>Registration Form</h1>
+    <form id="registrationForm">
+      <label for="name">Name:</label>
+      <input type="text" id="name" name="name" required>
+      
+      <label for="idNumber">ID Number:</label>
+      <input type="text" id="idNumber" name="idNumber" required>
+      
+      <label for="department">Department:</label>
+      <input type="text" id="department" name="department" required>
+      
+      <label for="address">Address:</label>
+      <textarea id="address" name="address" required></textarea>
+      
+      <label for="email">Email ID:</label>
+      <input type="email" id="email" name="email" required>
+      
+      <label for="phone">Phone Number:</label>
+      <input type="tel" id="phone" name="phone" pattern="[0-9]{10}" required>
+      
+      <button type="submit" id="registerBtn">Register Here</button>
+    </form>
+  </div>
+</body>
+<style>
+  body {
+    font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+    background-color: #f9f9f9;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background-image: url(front.jpg);
+  }
+
+  .form-container {
+    padding: 30px 40px;
+    border-radius: 10px;
+    margin-left: 1076px;
+    max-width: 400px;
+    width: 100%;
+  }
+
+  .form-container h1 {
+    color: black;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  form {
+    display: flex;
+    flex-direction: column;
+  }
+
+  label {
+    margin-bottom: 5px;
+    font-weight: bold;
+    color: black;
+  }
+
+  input, textarea {
+    margin-bottom: 15px;
+    padding: 10px;
+    border: none;
+    border-radius: 25px;
+    font-size: 14px;
+    background-color: #ccc;
+  }
+
+  textarea {
+    resize: none;
+    height: 80px;
+  }
+
+  #registerBtn {
+    background-color: orangered;
+    color: #fff;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 17px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+  }
+
+  #registerBtn:hover {
+    background-color: #048c3a;
+  }
+</style>
+<script type="module">
+  // Import the Firebase libraries
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/9.15.0/firebase-app.js";
+  import { getFirestore, addDoc, collection } from "https://www.gstatic.com/firebasejs/9.15.0/firebase-firestore.js";
+
+  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyB31MBOTxBbiQN0o8OAIbsA0NnBPryYq5c",
+  authDomain: "register-922e8.firebaseapp.com",
+  projectId: "register-922e8",
+  storageBucket: "register-922e8.firebasestorage.app",
+  messagingSenderId: "677306395253",
+  appId: "1:677306395253:web:cf2193a37ea767ea05e63c",
+  measurementId: "G-N9HNHEKBN0"
+};
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  // Handle form submission
+  document.getElementById("registrationForm").addEventListener("submit", async (e) => {
+    e.preventDefault(); // Prevent default form submission
+
+    // Collect form data
+    const name = document.getElementById("name").value;
+    const idNumber = document.getElementById("idNumber").value;
+    const department = document.getElementById("department").value;
+    const address = document.getElementById("address").value;
+    const email = document.getElementById("email").value;
+    const phone = document.getElementById("phone").value;
+
+    try {
+      // Save data to Firestore
+      await addDoc(collection(db, "registrations"), {
+        name,
+        idNumber,
+        department,
+        address,
+        email,
+        phone
+      });
+      alert("Registration successful!");
+      e.target.reset(); // Reset the form
+    } catch (error) {
+      console.error("Error adding document: ", error);
+      alert("Failed to register. Please try again.");
+    }
+    // Redirect to the next page
+    window.location.href = "restart2.html";
+     /*} catch (error) {
+      console.error("Error adding document: ", error);
+      alert("Registration failed. Please try again.");
+    }*/
+  });
+</script>
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registration Details</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" integrity="sha512-Kc323vGBEqzTmouAECnVceyQqyqdsSiqLQISBL29aUW4U/M7pSPA/gEUZQqv1cwx4OnYxTxve5UMg5GT6L4JJg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f4;
+      margin: 0;
+      padding: 20px;
+      background-image: url(nsncon.png);  
+    }
+
+    .details-container {
+      max-width: 600px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+
+    .details {
+      margin-top: 20px;
+      font-size: 16px;
+      color: #555;
+    }
+
+    .details div {
+      margin-bottom: 10px;
+    }
+
+    .details div span {
+      font-weight: bold;
+    }
+
+    #registerBtn {
+      background-color: orangered;
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 17px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+
+    #attendanceBtn {
+      display: block;
+      width: 100%;
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      margin-top: 20px;
+      border-radius: 17px;
+      font-size: 16px;
+      cursor: pointer;
+      text-align: center;
+      transition: background-color 0.3s;
+    }
+
+    #attendanceBtn:hover {
+      background-color: #45a049;
+    }
+  </style>
+</head>
+<body>
+  <div class="details-container">
+    <h1>Registration Details</h1>
+    <div class="details" id="details"></div>
+    <button id="attendanceBtn">Go to Attendance</button>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.15.0/firebase-app.js";
+    import { getFirestore, getDocs, collection } from "https://www.gstatic.com/firebasejs/9.15.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB31MBOTxBbiQN0o8OAIbsA0NnBPryYq5c",
+      authDomain: "register-922e8.firebaseapp.com",
+      projectId: "register-922e8",
+      storageBucket: "register-922e8.firebaseapp.com",
+      messagingSenderId: "677306395253",
+      appId: "1:677306395253:web:cf2193a37ea767ea05e63c",
+      measurementId: "G-N9HNHEKBN0"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // Fetch and display registration details
+    async function fetchDetails() {
+      const detailsContainer = document.getElementById("details");
+      detailsContainer.innerHTML = "Loading...";
+
+      try {
+        const querySnapshot = await getDocs(collection(db, "registrations"));
+        detailsContainer.innerHTML = ""; // Clear the loading text
+
+        querySnapshot.forEach((doc) => {
+          const data = doc.data();
+          const detailHtml = `
+            <div><span>Name:</span> ${data.name}</div>
+            <div><span>ID Number:</span> ${data.idNumber}</div>
+            <div><span>Department:</span> ${data.department}</div>
+            <div><span>Address:</span> ${data.address}</div>
+            <div><span>Email:</span> ${data.email}</div>
+            <div><span>Phone:</span> ${data.phone}</div>
+            <hr>
+          `;
+          detailsContainer.innerHTML += detailHtml;
+        });
+      } catch (error) {
+        console.error("Error fetching details: ", error);
+        detailsContainer.innerHTML = "Failed to load details. Please try again later.";
+      }
+    }
+
+    // Redirect to Attendance page
+    document.getElementById("attendanceBtn").addEventListener("click", () => {
+      window.location.href = "attendance1.html";
+    });
+
+    // Fetch details on page load
+    fetchDetails();
+  </script>
+</body>
+</html>
